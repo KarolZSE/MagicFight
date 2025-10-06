@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <canvas id="Glif" width="600" height="600"></canvas>
+    <h1></h1>
+</body>
+<script>
+    // https://stackoverflow.com/questions/5808162/getcontext-is-not-a-function#:~:text=This%20error%20happens%20when%20the%20element%20you%20asked,to%20do%20variable%20%3D%20%24%28%22%23id%22%29%20use%20variable%5B0%5D%20
+    canvas = document.getElementById('Glif');
+    content = canvas.getContext("2d");
+
+    const img = new Image();
+    img.crossOrigin = "anonymous"; // My browser doesn't like me
+    img.src = 'Flower.jpg';
+    img.onload = () => {
+        content.drawImage(img, 0, 0, canvas.width, canvas.height);
+    }
+
+    let draw = false;
+
+    OldX = 0;
+    OldY = 0;
+    let lastTime = Date.now();
+
+    const radius = 2;
+    const size = radius * 2 + 1;
+
+    canvas.addEventListener("mousedown", () => draw = true);
+    canvas.addEventListener("mouseup", () => draw = false);
+
+        canvas.addEventListener("mousemove", (e, timestamp) => {
+            if (!draw) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const now = Date.now();
+            const dt = (now - lastTime) / 1000;
+
+            const deltaX = x - OldX;
+            const deltaY = y - OldY;
+
+            const speed = Math.sqrt(deltaX ** 2 + deltaY ** 2) / dt;
+
+            if (speed >= 500) {
+                console.log("Your moving to fast!");
+            }
+
+            const pixel = content.getImageData(x - radius, y - radius, size, size).data;
+            for (let i = 0; i < pixel.length; i += 4) {
+                const r = pixel[i];
+                const g = pixel[i + 1];
+                const b = pixel[i + 2];
+
+                if (r < 50 && g < 50 && b < 50) {
+                    // console.log("I'm black")
+                    content.fillStyle = "rgba(0, 128, 255, 0.5)";
+                    content.beginPath();
+                    content.arc(x, y, 5, 0, Math.PI * 2);
+                    content.fill();
+                }
+            }
+
+            OldX = x;
+            OldY = y;
+            lastTime = now;
+        });
+
+</script>
+</html>
