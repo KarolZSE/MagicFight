@@ -5,11 +5,213 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
 </head>
+<style>
+    body {
+        display: flex;
+        justify-content: center;
+        align-content: center;
+    }
+    #PlayerGrid {
+        display: none;
+        width: 30%;
+        grid-template-columns: 10% 10% 30% 10% 10%;
+        grid-gap: 10px;
+    }
+
+    #Image {
+        grid-row: span 3;
+    }
+
+    #PlayerGrid button {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+    }
+
+    #InventoryContainer {
+        position: absolute;
+        justify-content: center;
+        align-items: center;
+        width: 95vw;
+        height: 95vh;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    #Inventory {
+        display: grid;
+        width: 40%;
+        height: 40%;
+        grid-template-columns: repeat(7, 14.28%);
+        border: 0.5px solid black;
+    }
+
+    #Inventory img {
+        border: 0.5px solid black;
+        width: 100%;
+        height: 100%;
+    }
+
+    #Glif {
+        display: none;
+    }
+
+    #Choice {
+        display: flex;
+        align-items: center;
+        width: 50%;
+        height: 45%;
+        gap: 10px;
+    }
+    #Choice div{
+        display: flex;
+        justify-content: center; 
+        flex-direction: column;
+        text-align: center;
+        width: 100%;
+        height: 100%;
+        border: 1px solid black;
+        font-size: 16px;
+    }
+</style>
 <body>
+    <div id="InventoryContainer">
+        <div style="display: flex; width: 100%; justify-content: center;">
+            <h1>Currenctly equiped: <span id="CurrenctlyEquiped"></span></h1>
+        </div>
+        <div id="Inventory"></div>
+        <div style="height: 10%;"></div>
+        <div id="Choice">
+            <div id="CloakChoose"><img src="cloak.png" width="100%" height="100%"><h1>Opponents cloak</h1></div>
+            <div id="SceptreChoose"><img src="sceptre.png" width="100%" height="100%"><h1>Opponents staff</h1></div>
+            <div id="MoneyChoose"><img src="dollar.png" width="100%" height="100%"><h1>Opponents wallet</h1></div>
+        </div>
+    </div>
+    <div id="PlayerGrid">
+        <div></div>
+        <div><button></button></div>
+        <div id="Image"><img src="Flower.jpg" width="100%" height="100%"></div>
+        <div><button></button></div>
+        <div></div>
+
+        <div><button></button></div>
+        <div></div>
+
+        <div></div>
+        <div><button></button></div>
+        <div></div>
+        <div><button></button></div>
+        <div><button></button></div>
+        <div></div>
+    </div>
     <canvas id="Glif" width="600" height="600"></canvas>
     <h1></h1>
 </body>
 <script>
+    const Inventory = document.getElementById("Inventory");
+    const CurrenctlyEquiped =  document.getElementById("CurrenctlyEquiped");
+
+    const CloakChoose = document.getElementById("CloakChoose");
+    const SceptreChoose = document.getElementById("SceptreChoose");
+    const MoneyChoose = document.getElementById("MoneyChoose");
+
+    const Market = document.getElementById("market");
+
+
+    CloakChoose.onclick = function() {
+        let i = 1;
+        while (Invent[i]) {
+            i++
+            if (i >= 20) {
+                console.log("Which item do you want to replace?");
+                break;
+            }
+        }
+        Invent[i] = "Cloak";
+        console.log(Invent);
+    }
+    const Invent = {
+        1: "Gold armor",
+        10: "Gold armor2",
+        20: "Shop"
+    }
+
+    let draggedElement = null;
+    let draggedIndex = null;
+
+    for (let i = 0; i < 21; i++) {
+        const Slot = document.createElement("img");
+        if (Invent[i] == "Gold armor") {
+            Slot.src = "wizard_staff--Blue.png";
+        } else if (Invent[i] == "Gold armor2") {
+            Slot.src = "wizard_staff--Green.png";
+        } else {
+            // Base64 1x1 white pixel image
+            Slot.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+        }
+        if (i == 20) {
+            Slot.src = "market.png"
+        }
+        Slot.draggable = true;
+        Slot.dataset.index = i;
+
+        Slot.addEventListener("dragstart", function(e) {
+            draggedElement = this;
+            draggedIndex = parseInt(this.dataset.index);
+            this.classList.add("dragging");
+            e.dataTransfer.effectAllowed = "move";
+        });
+
+        Slot.addEventListener("dragend", function(e) {
+            this.classList.remove("dragging");
+
+            document.querySelectorAll("#Inventory img").forEach(img => {
+                img.classList.remove("drag-over");
+            });
+        });
+
+        Slot.addEventListener("dragover", function(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            if (this !== draggedElement) {
+                this.classList.add("drag-over");
+            }
+        });
+
+        Slot.addEventListener("dragleave", function(e) {
+            this.classList.remove("drag-over");
+        })
+
+        Slot.addEventListener("drop", function(e) {
+            e.preventDefault();
+            this.classList.remove("drag-over");
+
+            if (this !== draggedElement) {
+                const targetIndex = parseInt(this.dataset.index);
+                if (Invent[targetIndex] == "Shop") {
+                    console.log("I want to sell!")
+                } else {
+                    const temp = Invent[draggedIndex];
+                    Invent[draggedIndex] = Invent[targetIndex];
+                    Invent[targetIndex] = temp;
+
+                    const tempSrc = draggedElement.src;
+                    draggedElement.src = this.src;
+                    this.src = tempSrc;
+                }
+            }
+        })
+        Slot.onclick = function() {
+            if (Invent[i] != "Shop") {
+                CurrenctlyEquiped.textContent = (Invent[i] || "Slot is empty");
+            }
+        }
+        Inventory.appendChild(Slot);
+    }
+
+
+
     // https://stackoverflow.com/questions/5808162/getcontext-is-not-a-function#:~:text=This%20error%20happens%20when%20the%20element%20you%20asked,to%20do%20variable%20%3D%20%24%28%22%23id%22%29%20use%20variable%5B0%5D%20
     canvas = document.getElementById('Glif');
     content = canvas.getContext("2d");
