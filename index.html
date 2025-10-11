@@ -6,26 +6,47 @@
     <title>Document</title>
 </head>
 <style>
+
     body {
         display: flex;
-        justify-content: center;
-        align-content: center;
+        align-items: center;
+        flex-direction: column;
+        margin: 0;
+        gap: 100px;
     }
+
     #PlayerGrid {
-        display: none;
-        width: 30%;
+        user-select: none;
+        display: grid;
+        width: 50%;
+        height: 30%;
         grid-template-columns: 10% 10% 30% 10% 10%;
-        grid-gap: 10px;
+        grid-gap: 1px;
+    }
+
+    #PlayerGrid div {
+        border: 1px solid black;
+        font-size: small;
+        display: flex;
+        justify-content: center;
+        align-items: center;
     }
 
     #Image {
         grid-row: span 3;
     }
 
+    #Healtbar {
+        grid-column: span 5;
+        height: 100%;
+    }
+
     #PlayerGrid button {
         width: 100%;
-        height: 100%;
         border-radius: 0;
+    }
+
+    #PlayerGrid .Dissapear {
     }
 
     #InventoryContainer {
@@ -34,7 +55,7 @@
         align-items: center;
         width: 95vw;
         height: 95vh;
-        display: flex;
+        display: none;
         flex-direction: column;
         gap: 5px;
     }
@@ -54,7 +75,10 @@
     }
 
     #Glif {
+        margin-top: 10px;
+        position: absolute;
         display: none;
+        z-index: 1;
     }
 
     #Choice {
@@ -74,8 +98,19 @@
         border: 1px solid black;
         font-size: 16px;
     }
+
+    #Fire {
+        position: absolute;
+        transition: left 1.5s linear;
+    }
+
+    #FireEnemy {
+        position: absolute;
+        transition: left 1.5s linear;
+    }
 </style>
 <body>
+    <canvas id="Glif" width="600" height="600"></canvas>
     <div id="InventoryContainer">
         <div style="display: flex; width: 100%; justify-content: center;">
             <h1>Currenctly equiped: <span id="CurrenctlyEquiped"></span></h1>
@@ -88,25 +123,44 @@
             <div id="MoneyChoose"><img src="dollar.png" width="100%" height="100%"><h1>Opponents wallet</h1></div>
         </div>
     </div>
-    <div id="PlayerGrid">
-        <div></div>
-        <div><button></button></div>
-        <div id="Image"><img src="Flower.jpg" width="100%" height="100%"></div>
-        <div><button></button></div>
-        <div></div>
-
-        <div><button></button></div>
-        <div></div>
-
-        <div></div>
-        <div><button></button></div>
-        <div></div>
-        <div><button></button></div>
-        <div><button></button></div>
-        <div></div>
+    <div style="border: 1px solid black; width: 30%; display: flex; align-items: center;">
+        <img src="cloak.png" id="CloakIcon" width="50%">
+        <img src="sceptre.png" id="StaffIcon" width="30%" height="30%">
+        <div style="text-align: center; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; border: 1px solid hrgb(110, 88, 56); width: 70%; height: 100%;">
+            <h1 style="font-size: 16px;"><span id="EName"></span> The <span id="ETitle"></span></h1>
+            <p>Armor: <span id="ECrarity"></span> cloak</p>
+            <p>Stuff: <span id="ESrarity"></span>  stuff - <span id="EElement"></span></p>
+        </div>
     </div>
-    <canvas id="Glif" width="600" height="600"></canvas>
-    <h1></h1>
+<div style="display: flex; justify-content: space-around; width: 100%;">
+    <div id="PlayerGrid">
+        <div class="Dissapear"></div>
+        <div class="Dissapear" id="Attack">Attack</div>
+        <div id="Image" width="100%" height="100%"><img src="cloak.png" width="100%" height="100%"><img src="sceptre.png" width="50%" height="50%"></div>
+        <div class="Dissapear" id="Parry">Parry</div>
+        <div class="Dissapear"></div>
+
+        <div class="Dissapear" id="ULT">ULT</div>
+        <div class="Dissapear"></div>
+
+        <div class="Dissapear"></div>
+        <div class="Dissapear">*Soon*</div>
+        <div class="Dissapear"></div>
+        <div class="Dissapear">*Soon*</div>
+        <div class="Dissapear">*Soon*</div>
+        <div class="Dissapear"></div>
+        <div id="Healtbar"><span><span id="PlayerHealtDis"></span> / <span id="PHMD"></span></span></div>
+    </div>
+    <img id="Fire" src="Fire.png" width="100px" height="100px">
+    <img id="FireEnemy" src="Fire.png" width="100px" height="100px">
+    <div id="EnemyIcon" style="display: flex; width: 15%; height: 15%; flex-wrap: wrap; align-items: center;">
+        <img src="sceptre.png" width="33%" height="33%" style="transform: scaleX(-1); order: 1;">
+        <img src="cloak.png" width="66%" height="66%" style="order: 2;">
+        <p style="flex-basis: 80%; order: 3; text-align: center;"><span id="EHealtDis"></span> / <span id="EHMD"></span></p>
+    </div>
+</div>
+    <h2><span id="events">hej</span> <span id="events2"></span></h2>
+    <button style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);" id="start">start game</button>
 </body>
 <script>
     const Inventory = document.getElementById("Inventory");
@@ -115,9 +169,6 @@
     const CloakChoose = document.getElementById("CloakChoose");
     const SceptreChoose = document.getElementById("SceptreChoose");
     const MoneyChoose = document.getElementById("MoneyChoose");
-
-    const Market = document.getElementById("market");
-
 
     CloakChoose.onclick = function() {
         let i = 1;
@@ -221,13 +272,27 @@
     img.src = 'Flower.jpg';
     img.onload = () => {
         content.drawImage(img, 0, 0, canvas.width, canvas.height);
+        originalImageData = content.getImageData(0, 0, canvas.width, canvas.height);
     }
 
     let draw = false;
 
-    OldX = 0;
-    OldY = 0;
+    let OldX = 0;
+    let OldY = 0;
     let lastTime = Date.now();
+    let EndOfAnEra = Date.now() + 10000;
+    let CountingPixels = 0;
+
+    function resetCanvas() {
+        Glif.style.display = "inline";
+        content.putImageData(originalImageData, 0, 0);
+        draw = false;
+        OldX = 0;
+        OldY = 0;
+        lastTime = Date.now();
+        EndOfAnEra = Date.now() + 10000;
+        CountingPixels = 0;
+    }
 
     const radius = 2;
     const size = radius * 2 + 1;
@@ -251,6 +316,13 @@
 
             if (speed >= 500) {
                 console.log("Your moving to fast!");
+                CountingPixels -= 1;
+            }
+
+            if (EndOfAnEra - now <= 0) {
+                console.log(CountingPixels);
+                Glif.style.display = "none";
+                return;
             }
 
             const pixel = content.getImageData(x - radius, y - radius, size, size).data;
@@ -260,7 +332,7 @@
                 const b = pixel[i + 2];
 
                 if (r < 50 && g < 50 && b < 50) {
-                    // console.log("I'm black")
+                    CountingPixels += 1;
                     content.fillStyle = "rgba(0, 128, 255, 0.5)";
                     content.beginPath();
                     content.arc(x, y, 5, 0, Math.PI * 2);
@@ -273,5 +345,366 @@
             lastTime = now;
         });
 
+    Elements = {
+        0: "Fire",
+        1: "Water",
+        2: "Wind",
+        3: "Earth"
+    }
+
+    let EnemyHealth;
+    let EHM;
+    let EnemyAttack;
+    let PHM;
+
+    const PlayerHealtDis = document.getElementById("PlayerHealtDis");
+    const EnemyHealthDis = document.getElementById("EHealtDis");
+
+    document.getElementById("start").onclick = function() {
+        PHM = PlayerHealt;
+        document.getElementById("PHMD").textContent = PlayerHealt;
+        PlayerHealtDis.textContent = PlayerHealt;
+
+        temp = Math.floor(Math.random() * 20) + 1;
+        if (temp >= 12) {
+            document.getElementById("CloakIcon").style.filter = "saturate(50%)";
+            document.getElementById("ECrarity").textContent = "Common";
+            temp2 = 1;
+        } else if (temp >= 7) {
+            document.getElementById("CloakIcon").style.filter = "invert(1) sepia(1) saturate(10000%) hue-rotate(60deg)";
+            document.getElementById("ECrarity").textContent = "Uncommon";
+            temp2 = 2;
+        } else if (temp >= 4) {
+            document.getElementById("CloakIcon").style.filter = "invert(1) sepia(1) saturate(10000%) hue-rotate(120deg)";
+            document.getElementById("ECrarity").textContent = "Rare";
+            temp2 = 3;
+        } else if (temp >= 2) {
+            document.getElementById("CloakIcon").style.filter = "invert(1) sepia(1) saturate(10000%) hue-rotate(260deg)";
+            document.getElementById("ECrarity").textContent = "Epic";
+            temp2 = 4;
+        } else if (temp >= 1) {
+            document.getElementById("CloakIcon").style.filter = "invert(1) sepia(1) saturate(10000%) hue-rotate(310deg)";
+            document.getElementById("ECrarity").textContent = "Legendary";
+            temp2 = 5;
+        } 
+        EnemyHealth = 100 * (temp2 / 2);
+        EHM = EnemyHealth;
+        document.getElementById("EHMD").textContent = EnemyHealth;
+        EnemyHealthDis.textContent = EnemyHealth;
+
+        temp = Math.floor(Math.random() * 20) + 1;
+        if (temp >= 12) {
+            document.getElementById("StaffIcon").style.filter = "saturate(50%)";
+            document.getElementById("ESrarity").textContent = "Common";
+            temp2 = 1;
+        } else if (temp >= 7) {
+            document.getElementById("StaffIcon").style.filter = "invert(1) sepia(1) saturate(10000%) hue-rotate(60deg)";
+            document.getElementById("ESrarity").textContent = "Uncommon";
+            temp2 = 2;
+        } else if (temp >= 4) {
+            document.getElementById("StaffIcon").style.filter = "invert(1) sepia(1) saturate(10000%) hue-rotate(120deg)";
+            document.getElementById("ESrarity").textContent = "Rare";
+            temp2 = 3;
+        } else if (temp >= 2) {
+            document.getElementById("StaffIcon").style.filter = "invert(1) sepia(1) saturate(10000%) hue-rotate(260deg)";
+            document.getElementById("ESrarity").textContent = "Epic";
+            temp2 = 4;
+        } else if (temp >= 1) {
+            document.getElementById("StaffIcon").style.filter = "invert(1) sepia(1) saturate(10000%) hue-rotate(310deg)";
+            document.getElementById("ESrarity").textContent = "Legendary";
+            temp2 = 5;
+        }
+        EnemyAttack = 10 * (temp2 / 2);
+        temp = Math.floor(Math.random() * 3);
+        document.getElementById("EElement").textContent = Elements[temp];
+
+        events.textContent = "Battle Begins!";
+        events2.textContent = "Choose your action!";
+    }
+
+    let PlayerAttack = 10;
+    let PlayerHealt = 100;
+    let PlayerParry = 0;
+    let EnemyParry = 0;
+
+    fire = document.getElementById("Fire");
+    const ImageRect = document.getElementById("Image").getBoundingClientRect();
+    const EnemyRect = document.getElementById("EnemyIcon").getBoundingClientRect();
+
+    document.getElementById("Attack").onclick =  function() {
+        resetCanvas();
+        setTimeout(() => {
+            PlayerParry = 0;
+            PlayerGui.forEach(e => {
+                e.style.color = "white";
+                e.style.border = "0";
+            })
+
+            setTimeout(() => {
+               PlayerGui.forEach(e => {
+                    e.style.color = "";
+                    e.style.border = "";
+                })
+            }, 1500);
+            if (ULTWAIT == 1) {
+                PlayerUltAttack();
+            } else {
+                PlayerAttackAction();
+            }
+        }, 10000);
+
+    }
+
+    document.getElementById("Parry").onclick = function() {
+        if (ULTWAIT == 1) {
+            alert("You had sacrified your ULT for a parry!");
+            document.getElementById("Attack").style.color = "";
+            ULTWAIT = 0;
+        }
+        PlayerParry = 1;
+        events2.textContent = "You parry!";
+        EnemyFight();
+    }
+
+    document.getElementById("ULT").onclick = function() {
+        if (ULTWAIT == 1) {
+            alert("Your Ult is alredy charging!");
+            return;
+        }
+        PlayerParry = 0;
+        ULTWAIT = 1;
+        setTimeout(() => {
+            document.getElementById("Attack").style.color = "red";
+        }, 1600);
+        events2.textContent = "You begin charging your ULT!"
+        EnemyFight();
+    }
+
+    events = document.getElementById("events");
+    FireEnemy = document.getElementById("FireEnemy");
+
+    fire.style.transition = "none";
+    fire.style.display = "none";
+    fire.style.left = ImageRect.left + ImageRect.width + "px";
+
+    FireEnemy.style.transition = "none";
+    FireEnemy.style.display = "none";
+    FireEnemy.style.left = (EnemyRect.left - (EnemyRect.width / 2)) + "px";
+
+    let ULTEWAIT = 0;
+    let ULTWAIT = 0;
+    let temp = 0;
+    
+    function EnemyFight() {
+        EnemyParry = 0;
+
+        if (ULTEWAIT == 1) {  
+            temp = Math.floor(EnemyAttack * (Math.random() * 2)) * 3;
+            events.textContent = "Enemy attacks you using an ULT dealing " + temp + " hp!";
+            ULTEWAIT = 0;
+
+            if (PlayerParry == 1) {
+                temp = 0;
+                events.textContent = "Enemy attacks you using an ULT dealing " + temp + " hp! But you had parried!";
+            }
+
+            ApplyDamageAndAnimate();
+
+        } else {
+            let Random = Math.random();
+            if ((PlayerAttack / EnemyHealth) > Random && 0.5 > Random) {
+
+            EnemyParry = 1;
+            events.textContent = "Enemy parries your attack!";
+            temp = 0;
+
+            ApplyDamageAndAnimate();
+
+            } else if ((PlayerHealt / PHM) / 2 > Random) {
+
+            console.log("ULT");
+            events.textContent = "Enemy has used an ult!"
+            ULTEWAIT = 1;
+            temp = 0;
+
+            ApplyDamageAndAnimate();
+
+            } else {
+
+            console.log("Attack");
+            temp = Math.floor(EnemyAttack * (Math.random() * 2));
+            events.textContent = "Enemy attacks you dealing " + temp + " hp!";
+
+            if (PlayerParry == 1) {
+                temp = 0;
+                events.textContent = "Enemy attacks you dealing " + temp + " hp! But you had parried!";
+            }
+
+            ApplyDamageAndAnimate();
+        }
+    }
+}
+
+    function PlayerAttackAction() {
+        fire.style.transition = "none";
+        fire.style.display = "none";
+        fire.style.left = ImageRect.left + ImageRect.width + "px";
+        requestAnimationFrame(() => {
+            fire.style.display = "";
+            requestAnimationFrame(() => {
+                fire.style.transition = "left 1.5s linear";
+                fire.style.left = EnemyRect.left + "px";
+            })
+        })
+        fire.offsetHeight;
+            EnemyFight();
+
+            if (EnemyParry == 1) {
+                events2.textContent = "Your attack was parried!";
+            } else {
+                let damage = (PlayerAttack * (CountingPixels / 250)).toFixed(0);
+                events2.textContent = "You attack dealing " + damage + " damage!";
+
+                EnemyHealth -= damage;
+                EnemyHealthDis.textContent = EnemyHealth;
+
+                if (EnemyHealth <= 0) {
+                    console.log("You win!")
+                    events.textContent = "Victory! Enemy is dead!";
+                    DisableButtons();
+                    return;
+                }
+            }
+
+        setTimeout(() => {
+            console.log("Fire hit the enemy")
+            fire.style.transition = "none";
+            fire.style.display = "none";
+            fire.style.left = ImageRect.left + ImageRect.width + "px";
+        }, 1500);
+    }
+
+    const events2 = document.getElementById("events2");
+
+    function PlayerUltAttack() {
+        fire.style.transition = "none";
+        fire.style.display = "none";
+        fire.style.left = ImageRect.left + ImageRect.width + "px";
+        
+        requestAnimationFrame(() => {
+            fire.style.display = "";
+            requestAnimationFrame(() => {
+                fire.style.transition = "left 1.5s linear";
+                fire.style.left = EnemyRect.left + "px";
+            })
+        })
+        fire.offsetHeight;
+
+        EnemyFight();
+
+            if (EnemyParry == 1) {
+                events2.textContent = "Your ULT was parried!";
+            } else {
+                let damage = (PlayerAttack * (CountingPixels / 250) * 3).toFixed(0);
+                events2.textContent = "You attack dealing " + damage + " damage!";
+
+                EnemyHealth -= damage;
+                EnemyHealthDis.textContent = EnemyHealth;
+
+                if (EnemyHealth <= 0) {
+                    console.log("You win!")
+                    events.textContent = "Victory! Enemy is dead!";
+                    DisableButtons();
+                    return;
+                }
+            }
+
+            ULTWAIT = 0;
+            document.getElementById("Attack").style.color = "";
+
+        setTimeout(() => {
+            console.log("Fire hit the enemy")
+            fire.style.transition = "none";
+            fire.style.display = "none";
+            fire.style.left = ImageRect.left + ImageRect.width + "px";
+        }, 1500);
+    }
+
+    function ApplyDamageAndAnimate() {
+        PlayerHealt -= temp;
+        PlayerHealtDis.textContent = PlayerHealt;
+
+        if (EnemyParry == 0 && ULTEWAIT == 0) {
+            PlayerGui.forEach(e => {
+                e.style.color = "white";
+                e.style.border = "0";
+            })
+
+            setTimeout(() => {
+                PlayerGui.forEach(e => {
+                    e.style.color = "";
+                    e.style.border = "";
+                })
+            }, 1500);
+
+            FireEnemy.style.transition = "none";
+            FireEnemy.style.display = "none";
+            FireEnemy.style.left = (EnemyRect.left - (EnemyRect.width / 2)) + "px";
+            FireEnemy.offsetHeight;
+            
+            requestAnimationFrame(() => {
+            FireEnemy.style.display = "";
+                requestAnimationFrame(() => {
+                    FireEnemy.style.transition = "left 1.5s linear";
+                    FireEnemy.style.left = ImageRect.left + "px";
+                })
+            })
+            FireEnemy.offsetHeight;
+
+            setTimeout(() => {
+                console.log("Fire hit the enemy")
+                FireEnemy.style.transition = "none";
+                FireEnemy.style.display = "none";
+                FireEnemy.style.left = (EnemyRect.left - (EnemyRect.width / 2)) + "px"; 
+            }, 1500);
+            
+            setTimeout(() => {
+                if (PlayerHealt <= 0) {
+                    console.log("You lost!")
+                    events2.textContent = "You had fallen!"
+                    DisableButtons();
+                    return;
+                }  
+            }, 1600);
+        }
+    }
+        /*
+        if (ULTWAIT == 1) {
+            tempO =  Math.floor(PlayerAttack * (Math.random() * 2) * 3);
+            EnemyHealth -=  tempO;
+            events2.textContent = "You'r ult attack's the enemy dealing " + tempO + " damage!";
+            console.log("Hi I'm the ULT")
+        } else {
+            tempO =  Math.floor(PlayerAttack * (Math.random() * 2));
+            EnemyHealth -=  tempO;
+            console.log("Hi!")
+            events2.textContent = "You attack the enemy dealing " + tempO + " damage!";
+        }
+            */
+           
+    const PlayerGui = document.querySelectorAll("#PlayerGrid .Dissapear");
+
+    function DisableButtons() {
+        PlayerGui.forEach(e => {
+            e.onclick = null;
+        })
+    }
+    
+    
+const VillanNames = ["Eryndor","Silas","Draven","Lysander","Maelor","Soren","Kieran","Varyn","Elion","Fenric","Aelar","Rilven","Caelum","Sylven","Thalor",
+"Orren","Faelan","Lioren","Eryth","Daxen","Riven","Zarek","Kaelen","Nox","Varian","Dorian","Xyren"];
+const VillanTitles = ["Magic Rat","Spellgrub","Wandless","Back-alley Sorcerer","Scrub Mage","Fledgling","Street Mage"]
+document.getElementById("EName").textContent = VillanNames[Math.floor(Math.random() * VillanNames.length)];
+document.getElementById("ETitle").textContent = VillanTitles[Math.floor(Math.random() * VillanTitles.length)];
 </script>
 </html>
