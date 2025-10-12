@@ -32,3 +32,4 @@ After winning a duel, you can steal one thing from your opponent:
 - Fire icon - https://www.printabulls.com
 - Glif - https://www.printabulls.com/coloring-pages/flower-coloring-pages/
 - Staff and Cloak - https://www.flaticon.com
+- Some small parts of the code were written by AI (ChatGPT or Claude)
